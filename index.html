@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>欧盟电池法规 (EU) 2023/1542</title>
+
+<style>
+/* ============================================================
+   1. 设计变量：颜色、圆角、字号统一在这里改
+   ============================================================ */
+:root {
+  --brand:        #17804f;   /* 主色：按钮、链接、分隔线 */
+  --text:         #1f262d;   /* 正文文字 */
+  --text-muted:   #4b5563;   /* 次要文字（左侧字段名） */
+  --text-light:   #9aa3ad;   /* 弱化文字（页脚、CAS 号） */
+  --label-bg:     #f8f9fa;   /* 表格左列底色 */
+  --line:         #eef0f2;   /* 分割线 */
+  --card-border:  #e5e8eb;   /* 卡片描边 */
+  --radius:       14px;      /* 卡片圆角 */
+}
+
+/* ============================================================
+   2. 基础重置
+   ============================================================ */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;  /* 去掉手机点击时的灰色高亮 */
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  background: #fff;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   3. 页面骨架：手机 480px，桌面 760px 居中
+   ============================================================ */
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 56px 20px 32px;
+  min-height: 100vh;
+}
+
+/* ---------- 3.1 页头 ---------- */
+.head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  position: relative;              /* 给语言下拉做定位基准 */
+}
+.badge {
+  flex: 0 0 auto;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: #e9f4ee;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .4px;
+  white-space: nowrap;
+}
+
+/* ---------- 3.2 语言按钮 + 下拉 ---------- */
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px 5px 6px;
+  border: 1px solid #e3e7ea;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--brand);
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.lang-btn:active { background: #f4f9f6; }
+
+.lang-flag {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  overflow: hidden;               /* 把方形 SVG 裁成圆形国旗 */
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);
+}
+.lang-flag svg { display: block; width: 100%; height: 100%; }
+
+.lang-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 148px;
+  padding: 6px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity .18s, transform .18s, visibility 0s .18s;
+  z-index: 30;
+}
+.lang-pop.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition: opacity .18s, transform .18s, visibility 0s 0s;
+}
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 14px;
+  font-family: inherit;
+  color: #37414b;
+  text-align: left;
+  cursor: pointer;
+}
+.lang-option:hover { background: #f6faf8; }
+.lang-option.active { color: var(--brand); font-weight: 600; }
+
+/* ---------- 3.3 标题与分隔线 ---------- */
+.page-title {
+  margin: 16px 0 18px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #6b7280;
+  letter-spacing: .2px;
+}
+.rule {
+  height: 1px;
+  background: var(--brand);
+}
+
+/* ---------- 3.4 工具条 ---------- */
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 20px 0 16px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: 1px solid #dfe3e8;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--brand);
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .18s;
+}
+.pill:active { background: #f2f8f5; }
+
+/* ============================================================
+   4. 折叠卡片：每个分区一套配色，靠 data-theme 切换
+   ============================================================ */
+.card {
+  margin-bottom: 14px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  background: #fff;
+  overflow: hidden;               /* 切掉内部直角，跟随圆角 */
+  scroll-margin-top: 18px;        /* 目录跳转时顶部留白 */
+}
+
+/* 七套主题色：只换三个变量，其余样式复用 */
+.card[data-theme="green"]  { --head-bg: #e8f5ef; --dot: #17804f; --title: #14603f; }
+.card[data-theme="teal"]   { --head-bg: #e3f2f0; --dot: #12867a; --title: #0d655c; }
+.card[data-theme="indigo"] { --head-bg: #eceef8; --dot: #5566b8; --title: #3f4b96; }
+.card[data-theme="amber"]  { --head-bg: #fdf3e2; --dot: #c8842a; --title: #8f5516; }
+.card[data-theme="blue"]   { --head-bg: #e8f1f7; --dot: #2b7fa8; --title: #1c6183; }
+.card[data-theme="orange"] { --head-bg: #fdf0e6; --dot: #d1763a; --title: #a1521f; }
+.card[data-theme="purple"] { --head-bg: #f0eef8; --dot: #7a63b8; --title: #5b4596; }
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 16px;
+  background: var(--head-bg);
+  cursor: pointer;
+  user-select: none;
+}
+.card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+  flex: 0 0 auto;
+}
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--title);
+  letter-spacing: .2px;
+}
+.caret {
+  flex: 0 0 auto;
+  color: var(--dot);
+  transition: transform .25s ease;
+}
+.card.open .caret { transform: rotate(180deg); }
+
+/* ---------- 4.1 折叠动画：靠 grid 行高 0fr → 1fr ---------- */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .28s ease;
+}
+.card.open .panel { grid-template-rows: 1fr; }
+.panel-inner { overflow: hidden; }
+
+/* ============================================================
+   5. 表格行：左 40% 字段名，右 60% 内容
+   ============================================================ */
+.row {
+  display: grid;
+  grid-template-columns: 40% 60%;
+  border-top: 1px solid var(--line);
+}
+.row-label {
+  padding: 14px 16px;
+  background: var(--label-bg);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+.row-value {
+  padding: 14px 16px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+  word-break: break-word;
+}
+.row-value a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 整格铺满：用于内嵌表格，去掉内边距让子表格撑满 */
+.row-value.is-block { padding: 0; }
+
+/* ============================================================
+   6. 内嵌子表格（化学成分）
+   ============================================================ */
+.sub-table { width: 100%; }
+
+.sub-head,
+.sub-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: start;
+}
+.sub-head {
+  padding: 10px 14px;
+  background: #eef7f2;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--brand);
+}
+.sub-head span:last-child { text-align: right; }
+
+.sub-row {
+  padding: 10px 14px;
+  border-top: 1px solid #f2f4f6;
+  font-size: 13.5px;
+}
+.sub-name { color: var(--text); }
+.sub-name em {                     /* CAS 号：小号灰字，跟在名称后 */
+  margin-left: 6px;
+  font-style: normal;
+  font-size: 12px;
+  color: #a2aab3;
+  letter-spacing: .2px;
+}
+.sub-pct {
+  color: var(--text);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   7. 标志图标 / 警示块
+   ============================================================ */
+.icon-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+.icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  height: 56px;
+  padding: 6px;
+  border: 1px solid #eceff2;
+  border-radius: 10px;
+  background: #fff;
+}
+.icon-box svg { display: block; }
+
+.warn-block {
+  padding: 14px 16px;
+  background: #0d0d0d;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.75;
+  letter-spacing: .2px;
+}
+
+/* ============================================================
+   8. 富文本内容（附件里的长说明）
+   ============================================================ */
+.rich {
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #2b333b;
+}
+.rich p { margin: 0 0 10px; }
+.rich p:last-child { margin-bottom: 0; }
+
+.rich .danger {
+  color: #c53030;
+  font-weight: 700;
+  font-size: 15px;
+}
+.rich h4 {
+  margin: 18px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2b333b;
+}
+.rich h4:first-child { margin-top: 0; }
+.rich ul {
+  margin: 6px 0 12px;
+  padding-left: 20px;
+}
+.rich li { margin-bottom: 6px; }
+.rich strong { font-weight: 700; }
+
+/* 富文本里的标志行：图标 + 名称 + 说明 */
+.sym-item {
+  display: flex;
+  gap: 12px;
+  margin: 10px 0;
+  align-items: flex-start;
+}
+.sym-icon {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sym-text { flex: 1 1 auto; min-width: 0; }
+.sym-text b { display: block; margin-bottom: 2px; }
+
+/* ============================================================
+   9. 页脚：条纹装饰 + 公司信息
+   ============================================================ */
+.footer { margin-top: 28px; }
+
+.footer-stripes {
+  height: 12px;
+  /* 深浅绿交替竖条纹，纯 CSS 生成 */
+  background: repeating-linear-gradient(
+    90deg,
+    #17804f 0 4px,
+    #b7dfa0 4px 8px
+  );
+}
+.footer-company {
+  margin: 16px 0 4px;
+  text-align: center;
+  font-size: 13px;
+  color: #4b5563;
+}
+.footer-note {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+/* ============================================================
+   10. 目录抽屉
+   ============================================================ */
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 32, .42);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+  z-index: 40;
+}
+.mask.show { opacity: 1; pointer-events: auto; }
+
+.sheet {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  width: 100%;
+  max-width: 480px;
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, .12);
+  transform: translate(-50%, 100%);
+  visibility: hidden;
+  transition: transform .28s cubic-bezier(.3, .9, .3, 1), visibility 0s .28s;
+  z-index: 50;
+}
+.sheet.show {
+  transform: translate(-50%, 0);
+  visibility: visible;
+  transition: transform .28s cubic-bezier(.3, .9, .3, 1), visibility 0s 0s;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--brand);
+}
+.sheet-close {
+  border: 0;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--text-light);
+  cursor: pointer;
+}
+.toc-list {
+  overflow-y: auto;
+  padding-bottom: 16px;
+}
+.toc-item {
+  display: block;
+  width: 100%;
+  padding: 15px 20px;
+  border: 0;
+  border-bottom: 1px solid #f2f4f6;
+  background: none;
+  font-size: 14px;
+  font-family: inherit;
+  color: #37414b;
+  text-align: left;
+  cursor: pointer;
+}
+.toc-item:active { background: #f6faf8; }
+
+/* ============================================================
+   11. 响应式：屏幕够宽时放宽布局
+   ============================================================ */
+@media (min-width: 700px) {
+  .page { max-width: 760px; padding-top: 40px; }
+  .row { grid-template-columns: 260px 1fr; }
+  .sheet { max-width: 760px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     页面结构开始
+     ============================================================ -->
+<div class="page">
+
+  <!-- ---------- 页头 ---------- -->
+  <header>
+    <div class="head-top">
+      <span class="badge" id="badge">EU 2023/1542</span>
+
+      <button class="lang-btn" id="langBtn" type="button">
+        <span class="lang-flag" id="langFlag"></span>
+        <span id="langLabel">中文</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+
+      <!-- 语言下拉：只有中英两项 -->
+      <div class="lang-pop" id="langPop"></div>
+    </div>
+
+    <h1 class="page-title" id="pageTitle"></h1>
+    <div class="rule"></div>
+  </header>
+
+  <!-- ---------- 工具条 ---------- -->
+  <div class="toolbar">
+    <button class="pill" id="toggleAll" type="button">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 15l6-6 6 6"/><path d="M6 20l6-6 6 6"/>
+      </svg>
+      <span id="toggleAllText"></span>
+    </button>
+
+    <button class="pill" id="openToc" type="button">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/>
+      </svg>
+      <span id="tocText"></span>
+    </button>
+  </div>
+
+  <!-- ---------- 卡片列表：由 JS 渲染 ---------- -->
+  <main id="list"></main>
+
+  <!-- ---------- 页脚 ---------- -->
+  <footer class="footer">
+    <div class="footer-stripes"></div>
+    <p class="footer-company" id="footerCompany"></p>
+    <p class="footer-note" id="footerNote"></p>
+  </footer>
+
+</div>
+
+<!-- ---------- 目录抽屉 ---------- -->
+<div class="mask" id="mask"></div>
+<aside class="sheet" id="tocSheet">
+  <div class="sheet-head">
+    <span id="tocTitle"></span>
+    <button class="sheet-close" id="closeToc" type="button">&times;</button>
+  </div>
+  <nav class="toc-list" id="tocList"></nav>
+</aside>
+
+<script>
+'use strict';
+
+/* ============================================================
+   1. 图标：全部用 SVG 现画，不依赖任何图片文件
+   ============================================================ */
+
+/** 带叉的带轮垃圾桶（欧盟废弃电池标识） */
+const ICON_BIN = `
+  <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true">
+    <g fill="none" stroke="#111" stroke-width="3" stroke-linecap="round">
+      <path d="M8 14h32"/>
+      <path d="M18 14V8h12v6"/>
+      <path d="M12 14l2 26h20l2-26"/>
+      <path d="M6 6l36 36"/>
+    </g>
+    <circle cx="18" cy="44" r="2.6" fill="#111"/>
+    <circle cx="30" cy="44" r="2.6" fill="#111"/>
+  </svg>`;
+
+/** CE 符合性标志 */
+const ICON_CE = `
+  <svg width="46" height="32" viewBox="0 0 46 32" aria-hidden="true">
+    <text x="23" y="25" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
+          font-size="27" font-weight="700" fill="#111" letter-spacing="1">CE</text>
+  </svg>`;
+
+/** RoHS 徽章 */
+const ICON_ROHS = `
+  <svg width="52" height="30" viewBox="0 0 52 30" aria-hidden="true">
+    <rect x="1" y="1" width="50" height="28" rx="14" fill="#1a7f3c"/>
+    <text x="26" y="21" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
+          font-size="13" font-weight="700" fill="#fff">RoHS</text>
+  </svg>`;
+
+/** CB 认证标志 */
+const ICON_CB = `
+  <svg width="42" height="30" viewBox="0 0 42 30" aria-hidden="true">
+    <text x="21" y="23" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
+          font-size="24" font-weight="700" fill="#111">CB</text>
+  </svg>`;
+
+/** 图标名 → SVG 的映射表，数据里只写名字 */
+const ICONS = {
+  bin:  ICON_BIN,
+  ce:   ICON_CE,
+  rohs: ICON_ROHS,
+  cb:   ICON_CB,
+};
+
+/** 国旗：同样用 SVG，方形即可，外层容器负责裁圆 */
+const FLAGS = {
+  zh: `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect width="24" height="24" fill="#de2910"/>
+      <polygon fill="#ffde00" transform="translate(7,7.6) scale(3.6)"
+               points="0,-1 0.224,-0.309 0.951,-0.309 0.363,0.118 0.588,0.809
+                       0,0.382 -0.588,0.809 -0.363,0.118 -0.951,-0.309 -0.224,-0.309"/>
+    </svg>`,
+  en: `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect width="24" height="24" fill="#012169"/>
+      <path d="M0,0 L24,24 M24,0 L0,24" stroke="#fff" stroke-width="5"/>
+      <path d="M0,0 L24,24 M24,0 L0,24" stroke="#C8102E" stroke-width="2.4"/>
+      <path d="M12,0 V24 M0,12 H24" stroke="#fff" stroke-width="7"/>
+      <path d="M12,0 V24 M0,12 H24" stroke="#C8102E" stroke-width="4"/>
+    </svg>`,
+};
+
+/* ============================================================
+   2. 语言清单
+   ============================================================ */
+const LANGS = [
+  { code: 'zh', name: '中文' },
+  { code: 'en', name: 'English' },
+];
+
+/* ============================================================
+   3. 页面文案与数据
+   ------------------------------------------------------------
+   结构说明：
+   sections[].theme  —— 卡片配色，对应 CSS 里的 data-theme
+   rows[].type       —— 行类型，决定渲染方式：
+                        text  纯文本（默认）
+                        link  可点击链接，需 href
+                        table 内嵌表格，需 columns + rows
+                        icons 标志图标，需 icons 数组
+                        warn  黑底警示块，需 value
+                        html  富文本，需 html
+   ============================================================ */
+const I18N = {
+
+  /* ---------------- 中文 ---------------- */
+  zh: {
+    badge: 'EU 2023/1542',
+    pageTitle: '欧盟电池法规 (EU) 2023/1542',
+    toc: '目录',
+    expandAll: '展开全部',
+    collapseAll: '收起全部',
+    footerCompany: '广东广测科技集团有限公司',
+    footerNote: '符合欧盟电池法规 (EU) 2023/1542',
+
+    sections: [
+      /* ---- 分区 1：制造商信息（绿） ---- */
+      {
+        id: 'manufacturer',                                                                 
+        theme: 'green',
+        title: '制造商信息',
+        rows: [
+          { label: '1.1 制造商名称',   value: '广东储能检测技术有限公司' },
+          { label: '1.2 邮寄地址',     value: '东莞市松山湖高新技术产业开发区总部二路金百盛产业园B区二楼' },
+          { label: '1.3 网址',         value: 'https://en.gdestl.com', type: 'link', href: 'https://en.gdestl.com' },
+          { label: '1.4 电子邮件地址', value: 'net03@gtggroup.com',    type: 'link', href: 'mailto:net03@gtggroup.com' },
+        ],
+      },
+
+      /* ---- 分区 2：产品信息（青绿） ---- */
+      {
+        id: 'product',
+        theme: 'teal',
+        title: '产品信息',
+        rows: [
+          { label: '1.5 产品名称',   value: '聚合物锂离子电池' },
+          { label: '1.6 电池类型',   value: '便携式电池' },
+          { label: '1.7 电池型号',   value: '505060' },
+          { label: '1.8 产品编码',   value: 'BPI2026119000001' },
+          { label: '1.9 生产地址',   value: '东莞市松山湖高新技术产业开发区总部二路金百盛产业园B区二楼' },
+          { label: '1.10 制造日期',  value: '2026-11-19' },
+        ],
+      },
+
+      /* ---- 分区 3：技术参数（蓝紫） ---- */
+      {
+        id: 'tech',
+        theme: 'indigo',
+        title: '技术参数',
+        rows: [
+          { label: '1.11 重量',     value: '≈ 32.6 g' },
+          { label: '1.12 额定容量', value: '2000 mAh / 7.4 Wh' },
+        ],
+      },
+
+      /* ---- 分区 4：化学与安全信息（杏色，含内嵌表格） ---- */
+      {
+        id: 'chem',
+        theme: 'amber',
+        title: '化学与安全信息',
+        rows: [
+          {
+            type: 'table',
+            label: '1.13 化学成分（关键原材料 >0.1%）',
+            columns: ['化学名称', '质量占比'],
+            rows: [
+              ['镍钴锰酸锂',   'CAS 182442-95-1', '38.52%'],
+              ['锰酸锂',       'CAS 12057-17-9',  '2.03%'],
+              ['石墨',         'CAS 7782-42-5',   '22.37%'],
+              ['聚偏氟乙烯',   'CAS 24937-79-9',  '0.63%'],
+              ['丁苯橡胶',     'CAS 9003-55-8',   '0.47%'],
+              ['铜箔',         'CAS 7440-50-8',   '6.56%'],
+              ['铝箔',         'CAS 7429-90-5',   '4.67%'],
+              ['铝塑膜',       'CAS 9003-07-0, 7429-90-5, 25038-54-4', '4.36%'],
+              ['隔膜',         'CAS 9002-88-4',   '2.78%'],
+              ['镍',           'CAS 7440-02-0',   '0.29%'],
+              ['六氟磷酸锂',   'CAS 21324-40-3',  '2%'],
+              ['碳酸乙烯酯',   'CAS 96-49-1',     '4.6%'],
+              ['碳酸二乙酯',   'CAS 105-58-8',    '8.44%'],
+              ['其他',         '',                '2.28%'],
+            ],
+          },
+          { label: '1.14 可使用的灭火剂', value: '水基型灭火器' },
+        ],
+      },
+
+      /* ---- 分区 5：标签标识（浅蓝，图标行） ---- */
+      {
+        id: 'labels',
+        theme: 'blue',
+        title: '标签标识',
+        rows: [
+          { type: 'icons', label: '2.1 垃圾桶标识', icons: ['bin'] },
+          { type: 'icons', label: '2.2 认证标志',   icons: ['ce'] },
+        ],
+      },
+
+      /* ---- 分区 6：使用说明和安全信息（浅橙，警示块） ---- */
+      {
+        id: 'safety',
+        theme: 'orange',
+        title: '使用说明和安全信息',
+        rows: [
+          {
+            type: 'warn',
+            label: '3.1 安全警示标志',
+            value: 'WARNING: 禁止拆卸、击打、挤压电池，或将其投入火中。'
+                 + '若电池出现严重鼓包，请停止使用。请勿在高温环境中使用。'
+                 + '电池浸水后禁止使用。请将可能被吞咽的小电芯及电池置于儿童接触不到的地方。'
+                 + '仅使用指定充电器。',
+          },
+        ],
+      },
+
+      /* ---- 分区 7：附件（浅紫，富文本） ---- */
+      {
+        id: 'annex',
+        theme: 'purple',
+        title: '附件',
+        rows: [
+          { label: '4.1 欧盟符合性声明 (DoC)', value: '*****' },
+          {
+            type: 'html',
+            label: '4.2 废电池预防与管理',
+            html: `
+              <p class="danger">请勿投入生活垃圾！</p>
+
+              <h4>📋 a) 废弃物减量</h4>
+              <p>为帮助减少电池废弃物并延长电池使用寿命：</p>
+              <ul>
+                <li>仅按本手册说明充电和使用电池。</li>
+                <li>将产品存放在阴凉干燥处，避免阳光直射、过热、潮湿及腐蚀性环境。</li>
+                <li>避免跌落、挤压、刺穿、拆卸、改装或使电池受到过度机械冲击。</li>
+                <li>请勿将电池置于火中或超过规定操作/存储限值的温度下。</li>
+                <li>正确使用、充电和存储有助于最大限度地延长电池寿命并减少废弃物。</li>
+              </ul>
+
+              <h4>🗑 b) 废旧电池单独收集</h4>
+              <p>请勿将锂离子电池与家庭垃圾一起处置。</p>
+              <ul>
+                <li>电池使用寿命结束后，应通过指定的电池收集点或授权的回收设施进行处置，并遵守当地法规。</li>
+                <li>如有提供，请使用零售商、市政机构或生产商提供的废旧电池回收计划。</li>
+              </ul>
+
+              <h4>♻ c) 收集、回收、再利用、再制造与处理</h4>
+              <p>废旧锂离子电池应单独收集，以便进行再利用准备、适当情况下的再制造、回收和材料回收。</p>
+              <ul>
+                <li>单独收集有助于节约宝贵的原材料并减少对环境的影响。</li>
+                <li>可通过授权的收集点和回收设施获得收集和处理服务。</li>
+              </ul>
+
+              <h4>⚠ d) 废旧电池安全处理说明</h4>
+              <p>小心处理废旧电池，防止短路、起火或泄漏。</p>
+              <ul>
+                <li>请勿挤压、刺穿、拆卸、焚烧或将废旧电池暴露于过热环境中。</li>
+                <li>如果电池损坏、膨胀、漏液或过热，请立即停止使用并通过授权收集设施进行处置。</li>
+                <li>在可行的情况下，在处置前用绝缘胶带覆盖裸露的电池端子。</li>
+                <li>将废旧电池存放在阴凉干燥处，远离金属物品和易燃材料，直至回收。</li>
+              </ul>
+
+              <h4>🏷 e) 标签和符号的含义</h4>
+              <div class="sym-item">
+                <div class="sym-icon">${ICON_CE}</div>
+                <div class="sym-text"><b>CE 标志</b>
+                  欧盟符合性标志。表示该电池符合适用的欧盟法律法规要求，包括 (EU) 2023/1542 电池法规。</div>
+              </div>
+              <div class="sym-item">
+                <div class="sym-icon">${ICON_BIN}</div>
+                <div class="sym-text"><b>带叉带轮垃圾桶标志</b>
+                  表示该电池不得作为未分类生活垃圾处置，必须单独收集并交由回收处理。</div>
+              </div>
+              <div class="sym-item">
+                <div class="sym-icon">${ICON_ROHS}</div>
+                <div class="sym-text"><b>RoHS 标志</b>
+                  表示该电池符合欧盟 RoHS 指令 (2011/65/EU) 对铅、汞、镉、六价铬、多溴联苯、多溴二苯醚及四种邻苯二甲酸酯的限制要求。</div>
+              </div>
+              <div class="sym-item">
+                <div class="sym-icon">${ICON_CB}</div>
+                <div class="sym-text"><b>CB 认证标志</b>
+                  表示该电池已按 IEC 62133 系列国际标准通过安全测试，并取得 IECEE CB 体系证书。</div>
+              </div>
+
+              <h4>🌍 f) 有害物质对环境和健康的影响</h4>
+              <p>锂离子电池含有某些物质，如果处理或处置不当，可能对人体健康和环境造成风险。</p>
+              <ul>
+                <li>切勿将电池投入火中、家庭垃圾或自然环境中。</li>
+                <li>正确收集和回收有助于防止环境污染、降低安全风险，并实现有价值材料的回收再利用。</li>
+              </ul>
+            `,
+          },
+        ],
+      },
+    ],
+  },
+
+  /* ---------------- 英文 ---------------- */
+  en: {
+    badge: 'EU 2023/1542',
+    pageTitle: 'EU Battery Regulation (EU) 2023/1542',
+    toc: 'Contents',
+    expandAll: 'Expand all',
+    collapseAll: 'Collapse all',
+    footerCompany: 'Guangdong Guangce Technology Group Co., Ltd.',
+    footerNote: 'Compliant with EU Battery Regulation (EU) 2023/1542',
+
+    sections: [
+      {
+        id: 'manufacturer',
+        theme: 'green',
+        title: 'Manufacturer information',
+        rows: [
+          { label: '1.1 Manufacturer name',  value: 'Guangdong Energy Storage Testing Technology Co., Ltd.' },
+          { label: '1.2 Postal address',     value: '2nd Floor, Building B, Jinbaisheng Industrial Park, No. 2 Headquarters Road, Songshan Lake High-tech Industrial Development Zone, Dongguan, Guangdong, China' },
+          { label: '1.3 Website',            value: 'https://en.gdestl.com', type: 'link', href: 'https://en.gdestl.com' },
+          { label: '1.4 Email address',      value: 'net03@gtggroup.com',    type: 'link', href: 'mailto:net03@gtggroup.com' },
+        ],
+      },
+      {
+        id: 'product',
+        theme: 'teal',
+        title: 'Product information',
+        rows: [
+          { label: '1.5 Product name',       value: 'Lithium-ion polymer battery' },
+          { label: '1.6 Battery type',       value: 'Portable battery' },
+          { label: '1.7 Battery model',      value: '505060' },
+          { label: '1.8 Product ID',         value: 'BPI2026119000001' },
+          { label: '1.9 Production address', value: '2nd Floor, Building B, Jinbaisheng Industrial Park, No. 2 Headquarters Road, Songshan Lake High-tech Industrial Development Zone, Dongguan, Guangdong, China' },
+          { label: '1.10 Manufacturing date', value: '2026-11-19' },
+        ],
+      },
+      {
+        id: 'tech',
+        theme: 'indigo',
+        title: 'Technical parameters',
+        rows: [
+          { label: '1.11 Weight',         value: '≈ 32.6 g' },
+          { label: '1.12 Rated capacity', value: '2000 mAh / 7.4 Wh' },
+        ],
+      },
+      {
+        id: 'chem',
+        theme: 'amber',
+        title: 'Chemical & safety information',
+        rows: [
+          {
+            type: 'table',
+            label: '1.13 Chemical composition (key raw materials >0.1%)',
+            columns: ['Chemical name', 'Mass fraction'],
+            rows: [
+              ['Lithium nickel cobalt manganese oxide', 'CAS 182442-95-1', '38.52%'],
+              ['Lithium manganese oxide',               'CAS 12057-17-9',  '2.03%'],
+              ['Graphite',                              'CAS 7782-42-5',   '22.37%'],
+              ['Polyvinylidene fluoride',               'CAS 24937-79-9',  '0.63%'],
+              ['Styrene-butadiene rubber',              'CAS 9003-55-8',   '0.47%'],
+              ['Copper foil',                           'CAS 7440-50-8',   '6.56%'],
+              ['Aluminium foil',                        'CAS 7429-90-5',   '4.67%'],
+              ['Aluminium laminated film',              'CAS 9003-07-0, 7429-90-5, 25038-54-4', '4.36%'],
+              ['Polyethylene separator',                'CAS 9002-88-4',   '2.78%'],
+              ['Nickel',                                'CAS 7440-02-0',   '0.29%'],
+              ['Lithium hexafluorophosphate',           'CAS 21324-40-3',  '2%'],
+              ['Ethylene carbonate',                    'CAS 96-49-1',     '4.6%'],
+              ['Diethyl carbonate',                     'CAS 105-58-8',    '8.44%'],
+              ['Other',                                 '',                '2.28%'],
+            ],
+          },
+          { label: '1.14 Fire extinguishing media', value: 'Water-based extinguisher' },
+        ],
+      },
+      {
+        id: 'labels',
+        theme: 'blue',
+        title: 'Labels & markings',
+        rows: [
+          { type: 'icons', label: '2.1 Wheelie bin symbol', icons: ['bin'] },
+          { type: 'icons', label: '2.2 Certification marks', icons: ['ce'] },
+        ],
+      },
+      {
+        id: 'safety',
+        theme: 'orange',
+        title: 'Instructions for use & safety information',
+        rows: [
+          {
+            type: 'warn',
+            label: '3.1 Safety warning symbol',
+            value: 'WARNING: Prohibited to disassemble, strike, squeeze the battery, or throw it into fire. '
+                 + 'If the battery is seriously bulging, do not continue to use it. '
+                 + 'Please do not use in high temperature environment. '
+                 + 'Battery is prohibited to use after being soaked in water. '
+                 + 'Keep small cells and batteries which are considered swallowable out of the reach of children. '
+                 + 'Use specified charger only.',
+          },
+        ],
+      },
+      {
+        id: 'annex',
+        theme: 'purple',
+        title: 'Annex',
+        rows: [
+          { label: '4.1 EU Declaration of Conformity (DoC)', value: '*****' },
+          {
+            type: 'html',
+            label: '4.2 Waste battery prevention & management',
+            html: `
+              <p class="danger">Do not dispose of in household waste!</p>
+
+              <h4>📋 a) Waste reduction</h4>
+              <p>To help reduce battery waste and extend battery life:</p>
+              <ul>
+                <li>Charge and use the battery only as described in this manual.</li>
+                <li>Store the product in a cool, dry place away from direct sunlight, heat, moisture and corrosive environments.</li>
+                <li>Avoid dropping, crushing, piercing, disassembling, modifying or subjecting the battery to excessive mechanical shock.</li>
+                <li>Do not place the battery in fire or expose it to temperatures above the specified operating/storage limits.</li>
+                <li>Correct use, charging and storage help maximise battery life and minimise waste.</li>
+              </ul>
+
+              <h4>🗑 b) Separate collection of waste batteries</h4>
+              <p>Do not dispose of lithium-ion batteries with household waste.</p>
+              <ul>
+                <li>At end of life, dispose of the battery through designated battery collection points or authorised recycling facilities, in accordance with local regulations.</li>
+                <li>Where available, use take-back schemes offered by retailers, municipalities or manufacturers.</li>
+              </ul>
+
+              <h4>♻ c) Collection, recycling, re-use, remanufacturing and treatment</h4>
+              <p>Waste lithium-ion batteries should be collected separately to enable preparation for re-use, remanufacturing where appropriate, recycling and material recovery.</p>
+              <ul>
+                <li>Separate collection helps save valuable raw materials and reduces environmental impact.</li>
+                <li>Collection and treatment services are available through authorised collection points and recycling facilities.</li>
+              </ul>
+
+              <h4>⚠ d) Safe handling of waste batteries</h4>
+              <p>Handle waste batteries with care to prevent short circuits, fire or leakage.</p>
+              <ul>
+                <li>Do not crush, pierce, disassemble, incinerate or expose waste batteries to excessive heat.</li>
+                <li>If a battery is damaged, swollen, leaking or overheating, stop using it immediately and dispose of it through an authorised collection facility.</li>
+                <li>Where feasible, cover exposed battery terminals with insulating tape before disposal.</li>
+                <li>Store waste batteries in a cool, dry place away from metal objects and flammable materials until recycling.</li>
+              </ul>
+
+              <h4>🏷 e) Meaning of labels and symbols</h4>
+              <div class="sym-item">
+                <div class="sym-icon">${ICON_CE}</div>
+                <div class="sym-text"><b>CE marking</b>
+                  EU conformity marking. Indicates that the battery complies with applicable EU legislation, including the Batteries Regulation (EU) 2023/1542.</div>
+              </div>
+              <div class="sym-item">
+                <div class="sym-icon">${ICON_BIN}</div>
+                <div class="sym-text"><b>Crossed-out wheelie bin</b>
+                  Indicates that the battery must not be disposed of as unsorted municipal waste and must be collected separately for recycling.</div>
+              </div>
+              <div class="sym-item">
+                <div class="sym-icon">${ICON_ROHS}</div>
+                <div class="sym-text"><b>RoHS marking</b>
+                  Indicates compliance with Directive (EU) 2011/65 on restrictions of lead, mercury, cadmium, hexavalent chromium, PBB, PBDE and four phthalates.</div>
+              </div>
+              <div class="sym-item">
+                <div class="sym-icon">${ICON_CB}</div>
+                <div class="sym-text"><b>CB certification mark</b>
+                  Indicates that the battery has passed safety testing to the IEC 62133 series and holds an IECEE CB scheme certificate.</div>
+              </div>
+
+              <h4>🌍 f) Environmental and health effects of hazardous substances</h4>
+              <p>Lithium-ion batteries contain substances that may pose risks to human health and the environment if handled or disposed of improperly.</p>
+              <ul>
+                <li>Never throw batteries into fire, household waste or the natural environment.</li>
+                <li>Proper collection and recycling help prevent environmental pollution, reduce safety risks and recover valuable materials.</li>
+              </ul>
+            `,
+          },
+        ],
+      },
+    ],
+  },
+};
+
+/* ============================================================
+   4. 全局状态
+   ============================================================ */
+let currentLang = 'zh';       // 当前语言
+const openIds = new Set();    // 记录哪些卡片是展开的
+
+/* 常用节点的引用，避免反复查询 DOM */
+const $ = (id) => document.getElementById(id);
+const listEl        = $('list');
+const tocListEl     = $('tocList');
+const langPopEl     = $('langPop');
+const maskEl        = $('mask');
+const tocSheetEl    = $('tocSheet');
+const toggleAllText = $('toggleAllText');
+
+/** 取当前语言的文案包 */
+const dict = () => I18N[currentLang];
+
+/* ============================================================
+   5. 渲染：把数据翻译成 HTML
+   ============================================================ */
+
+/**
+ * 渲染一个取值单元格的内容
+ * 根据 row.type 走不同分支，这是整个页面唯一的"内容分派"入口
+ */
+function renderValue(row) {
+  switch (row.type) {
+    /* 5.1 链接 */
+    case 'link':
+      return `<a href="${row.href}" target="_blank" rel="noopener">${row.value}</a>`;
+
+    /* 5.2 内嵌表格：两列，第一列可带 CAS 号 */
+    case 'table': {
+      const head = `
+        <div class="sub-head">
+          <span>${row.columns[0]}</span>
+          <span>${row.columns[1]}</span>
+        </div>`;
+      const body = row.rows.map(([name, cas, pct]) => `
+        <div class="sub-row">
+          <span class="sub-name">${name}${cas ? `<em>${cas}</em>` : ''}</span>
+          <span class="sub-pct">${pct}</span>
+        </div>`).join('');
+      return `<div class="sub-table">${head}${body}</div>`;
+    }
+
+    /* 5.3 图标行：并排若干个标志 */
+    case 'icons': {
+      const items = row.icons
+        .map((name) => `<span class="icon-box">${ICONS[name] || ''}</span>`)
+        .join('');
+      return `<div class="icon-row">${items}</div>`;
+    }
+
+    /* 5.4 黑底警示块 */
+    case 'warn':
+      return `<div class="warn-block">${row.value}</div>`;
+
+    /* 5.5 富文本：内容自带 HTML 标签，直接插入 */
+    case 'html':
+      return `<div class="rich">${row.html}</div>`;
+
+    /* 5.6 默认：纯文本 */
+    default:
+      return `<span>${row.value}</span>`;
+  }
+}
+
+/**
+ * 渲染单张折叠卡片
+ * @param {object} section 分区数据
+ */
+function renderCard(section) {
+  const isOpen = openIds.has(section.id);
+
+  /* 每一行的 HTML：左边字段名，右边内容 */
+  const rowsHtml = section.rows.map((row) => {
+    const isBlock = row.type === 'table' || row.type === 'html' || row.type === 'warn';
+    return `
+      <div class="row">
+        <div class="row-label"><span>${row.label}</span></div>
+        <div class="row-value${isBlock ? ' is-block' : ''}">${renderValue(row)}</div>
+      </div>`;
+  }).join('');
+
+  return `
+    <section class="card${isOpen ? ' open' : ''}" id="${section.id}" data-theme="${section.theme}">
+      <div class="card-head" data-open="${section.id}">
+        <div class="card-title-wrap">
+          <span class="dot"></span>
+          <span class="card-title">${section.title}</span>
+        </div>
+        <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </div>
+      <div class="panel"><div class="panel-inner">${rowsHtml}</div></div>
+    </section>`;
+}
+
+/** 渲染整个页面：标题、卡片、目录、语言下拉、页脚 */
+function render() {
+  const d = dict();
+
+  document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+  document.title = d.pageTitle;
+
+  $('badge').textContent = d.badge;
+  $('pageTitle').textContent = d.pageTitle;
+  $('tocText').textContent = d.toc;
+  $('tocTitle').textContent = d.toc;
+  $('langLabel').textContent = LANGS.find((l) => l.code === currentLang).name;
+  $('langFlag').innerHTML = FLAGS[currentLang];
+  $('footerCompany').textContent = d.footerCompany;
+  $('footerNote').textContent = d.footerNote;
+  toggleAllText.textContent = isAllOpen() ? d.collapseAll : d.expandAll;
+
+  /* 卡片区 */
+  listEl.innerHTML = d.sections.map(renderCard).join('');
+
+  /* 目录抽屉 */
+  tocListEl.innerHTML = d.sections
+    .map((s) => `<button class="toc-item" type="button" data-target="${s.id}"><span>${s.title}</span></button>`)
+    .join('');
+
+  /* 语言下拉 */
+  langPopEl.innerHTML = LANGS.map((l) => `
+    <button class="lang-option${l.code === currentLang ? ' active' : ''}"
+            type="button" data-lang="${l.code}">
+      <span class="lang-flag">${FLAGS[l.code]}</span>
+      <span>${l.name}</span>
+    </button>`).join('');
+}
+
+/* ============================================================
+   6. 折叠逻辑
+   ============================================================ */
+
+/** 是否所有卡片都展开了 */
+function isAllOpen() {
+  return dict().sections.every((s) => openIds.has(s.id));
+}
+
+/** 打开或关闭某张卡片 */
+function toggleCard(id) {
+  const card = document.getElementById(id);
+  if (!card) return;
+
+  if (openIds.has(id)) {
+    openIds.delete(id);
+    card.classList.remove('open');
+  } else {
+    openIds.add(id);
+    card.classList.add('open');
+  }
+  toggleAllText.textContent = isAllOpen() ? dict().collapseAll : dict().expandAll;
+}
+
+/** 一次性展开 / 收起全部 */
+function toggleAll() {
+  const shouldOpen = !isAllOpen();
+
+  dict().sections.forEach((s) => {
+    const card = document.getElementById(s.id);
+    if (!card) return;
+    if (shouldOpen) {
+      openIds.add(s.id);
+      card.classList.add('open');
+    } else {
+      openIds.delete(s.id);
+      card.classList.remove('open');
+    }
+  });
+
+  toggleAllText.textContent = shouldOpen ? dict().collapseAll : dict().expandAll;
+}
+
+/* ============================================================
+   7. 目录抽屉
+   ============================================================ */
+function openToc() {
+  tocSheetEl.classList.add('show');
+  maskEl.classList.add('show');
+}
+function closeToc() {
+  tocSheetEl.classList.remove('show');
+  maskEl.classList.remove('show');
+}
+
+/* ============================================================
+   8. 语言下拉
+   ============================================================ */
+function toggleLangPop() {
+  langPopEl.classList.toggle('show');
+}
+function closeLangPop() {
+  langPopEl.classList.remove('show');
+}
+
+/** 切换语言并重新渲染，展开状态会被保留 */
+function setLang(code) {
+  if (!I18N[code]) return;
+  currentLang = code;
+  render();
+  closeLangPop();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================
+   9. 事件绑定：统一用事件委托，动态生成的元素也能响应
+   ============================================================ */
+document.addEventListener('click', (e) => {
+  /* 9.1 点卡片头 → 折叠 */
+  const head = e.target.closest('.card-head');
+  if (head) {
+    toggleCard(head.dataset.open);
+    return;
+  }
+
+  /* 9.2 点目录项 → 关闭抽屉并跳转 */
+  const tocItem = e.target.closest('.toc-item');
+  if (tocItem) {
+    const targetId = tocItem.dataset.target;
+    closeToc();
+
+    if (!openIds.has(targetId)) {
+      openIds.add(targetId);
+      document.getElementById(targetId)?.classList.add('open');
+    }
+    /* 等折叠动画播完再滚动，位置才准 */
+    setTimeout(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 320);
+    return;
+  }
+
+  /* 9.3 选语言 */
+  const langOption = e.target.closest('.lang-option');
+  if (langOption) {
+    setLang(langOption.dataset.lang);
+    return;
+  }
+
+  /* 9.4 点空白处关闭语言下拉 */
+  if (!e.target.closest('#langBtn') && !e.target.closest('#langPop')) {
+    closeLangPop();
+  }
+});
+
+/* 9.5 顶部两个按钮 */
+$('toggleAll').addEventListener('click', toggleAll);
+$('openToc').addEventListener('click', openToc);
+$('langBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  toggleLangPop();
+});
+$('closeToc').addEventListener('click', closeToc);
+maskEl.addEventListener('click', closeToc);
+
+/* ============================================================
+   10. 启动：默认全部展开，然后渲染
+   ============================================================ */
+I18N.zh.sections.forEach((s) => openIds.add(s.id));
+render();
+</script>
+</body>
+</html>
