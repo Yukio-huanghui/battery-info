@@ -473,7 +473,10 @@ body {
    ============================================================ */
 .mask {
   position: fixed;
-  inset: 0;
+  top: 0;                          /* 老内核不认 inset，用四个方向写死 */
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: rgba(15, 23, 32, .42);
   opacity: 0;
   pointer-events: none;
@@ -649,6 +652,27 @@ body {
 
 <script>
 'use strict';
+
+/* ============================================================
+   0. 兜底：脚本一旦报错，页面底部直接显示原因
+   ------------------------------------------------------------
+   微信 / 安卓老旧内核遇到不支持的语法时会整段不执行，
+   页面就只剩页头和条纹（看起来像白屏）。有了这条提示，
+   现场就能看出到底是哪一行报错。
+   ============================================================ */
+window.onerror = function (msg) {
+  try {
+    var bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;' +
+      'padding:10px 14px;background:#c53030;color:#fff;' +
+      'font:13px/1.5 -apple-system,sans-serif;';
+    bar.textContent = '页面脚本出错：' + msg;
+    document.body.appendChild(bar);
+  } catch (e) {
+    /* 连提示都插不进去就放弃，别二次报错 */
+  }
+  return false;
+};
 
 /* ============================================================
    1. 国旗图形：SVG 现画，外层容器负责裁成圆形
@@ -1282,13 +1306,18 @@ document.addEventListener('click', (e) => {
     const targetId = tocItem.dataset.target;
     closeToc();
 
-    if (!openIds.has(targetId)) {
+    /* 注意：这里不用可选链 ?.，微信/安卓老内核会直接报语法错误导致整页空白 */
+    const cardEl = document.getElementById(targetId);
+    if (cardEl && !openIds.has(targetId)) {
       openIds.add(targetId);
-      document.getElementById(targetId)?.classList.add('open');
+      cardEl.classList.add('open');
     }
     /* 等折叠动画播完再滚动，位置才准 */
     setTimeout(() => {
-      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const el = document.getElementById(targetId);
+      if (el && el.scrollIntoView) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }, 320);
     return;
   }
